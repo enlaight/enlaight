@@ -212,8 +212,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "select count(*) from enlaight_knowledge_bases where hash_id = '{{ $('Webhook').item.json.body.hash_id }}';",
-        "options": {}
+        "query": "select count(*) from enlaight_knowledge_bases where hash_id = $1;",
+        "options": {
+          "queryReplacement": "={{ $('Webhook').item.json.body.hash_id }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,

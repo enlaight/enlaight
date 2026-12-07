@@ -27,8 +27,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "select count(*) from enlaight_knowledge_bases where hash_id = '{{ $json.body.hash_id }}';\n\n  -- select * from n8n_vectors;\n-- select * from n8n_vector_collections;",
-        "options": {}
+        "query": "select count(*) from enlaight_knowledge_bases where hash_id = $1;\n\n  -- select * from n8n_vectors;\n-- select * from n8n_vector_collections;",
+        "options": {
+          "queryReplacement": "={{ $json.body.hash_id }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -113,8 +115,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT DISTINCT original_file_name\n  from (\n  SELECT\n    metadata->>'original_file_name' AS original_file_name,\n    c.name\n  FROM n8n_vectors v\n    left join n8n_vector_collections c\n    on v.collection_id = c.uuid\n  WHERE metadata ? 'original_file_name'\n    AND NULLIF(trim(metadata->>'original_file_name'), '') IS NOT NULL\n    AND c.name = '{{ $('Webhook').item.json.body.hash_id }}'\n  ORDER BY original_file_name\n  );",
-        "options": {}
+        "query": "SELECT DISTINCT original_file_name\n  from (\n  SELECT\n    metadata->>'original_file_name' AS original_file_name,\n    c.name\n  FROM n8n_vectors v\n    left join n8n_vector_collections c\n    on v.collection_id = c.uuid\n  WHERE metadata ? 'original_file_name'\n    AND NULLIF(trim(metadata->>'original_file_name'), '') IS NOT NULL\n    AND c.name = $1\n  ORDER BY original_file_name\n  );",
+        "options": {
+          "queryReplacement": "={{ $('Webhook').item.json.body.hash_id }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,

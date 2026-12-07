@@ -28,8 +28,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "select count(*) from enlaight_knowledge_bases where hash_id = '{{ $json.body.hash_id }}';\n\n  -- select * from n8n_vectors;\n-- select * from n8n_vector_collections;",
-        "options": {}
+        "query": "select count(*) from enlaight_knowledge_bases where hash_id = $1;\n\n  -- select * from n8n_vectors;\n-- select * from n8n_vector_collections;",
+        "options": {
+          "queryReplacement": "={{ $json.body.hash_id }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -114,8 +116,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "DELETE FROM n8n_vectors v\nUSING n8n_vector_collections c\nWHERE v.collection_id = c.uuid\n  AND v.metadata ? 'original_file_name'\n  AND NULLIF(trim(v.metadata->>'original_file_name'), '') IS NOT NULL\n  AND c.name = '{{ $('Webhook').item.json.body.hash_id }}'\n  AND v.metadata->>'original_file_name' = '{{ $('Webhook').item.json.body.file }}';",
-        "options": {}
+        "query": "DELETE FROM n8n_vectors v\nUSING n8n_vector_collections c\nWHERE v.collection_id = c.uuid\n  AND v.metadata ? 'original_file_name'\n  AND NULLIF(trim(v.metadata->>'original_file_name'), '') IS NOT NULL\n  AND c.name = $1\n  AND v.metadata->>'original_file_name' = $2;",
+        "options": {
+          "queryReplacement": "={{ [$('Webhook').item.json.body.hash_id, $('Webhook').item.json.body.file] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,

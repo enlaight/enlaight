@@ -63,8 +63,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT urr.category AS category, COUNT(*) AS cnt\nFROM warehouse.ureport_runs ur\nJOIN warehouse.ureport_responses urr ON ur.id = urr.run_id\nWHERE ur.flow_id = 3\n  AND urr.`key` = 'q2_importance_of_hpv_vaccine_for_health'\n  AND ur.started_on >= '{{ $json.start_date }}'\n  AND ur.started_on <  '{{ $json.end_date }}'\nGROUP BY urr.category\nORDER BY cnt DESC;",
-        "options": {}
+        "query": "SELECT urr.category AS category, COUNT(*) AS cnt\nFROM warehouse.ureport_runs ur\nJOIN warehouse.ureport_responses urr ON ur.id = urr.run_id\nWHERE ur.flow_id = 3\n  AND urr.`key` = 'q2_importance_of_hpv_vaccine_for_health'\n  AND ur.started_on >= ?\n  AND ur.started_on <  ?\nGROUP BY urr.category\nORDER BY cnt DESC;",
+        "options": {
+          "queryReplacement": "={{ [ $json.start_date, $json.end_date ] }}"
+        }
       },
       "id": "641d2202-c2f9-58c9-b278-a3a0a6dd30e7",
       "name": "MySQL Query",
