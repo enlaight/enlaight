@@ -4,6 +4,7 @@
     {
       "parameters": {
         "path": "kb/list-all",
+        "authentication": "headerAuth",
         "responseMode": "responseNode",
         "options": {}
       },
@@ -15,7 +16,13 @@
       ],
       "id": "5e733478-02cc-43ae-9b9f-d8b2a052e564",
       "name": "Webhook",
-      "webhookId": "69c19b7c-70df-4ed0-9d72-60c38c781f9c"
+      "webhookId": "69c19b7c-70df-4ed0-9d72-60c38c781f9c",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "vUzVjEyp7o7am56J",
+          "name": "n8n API"
+        }
+      }
     },
     {
       "parameters": {
