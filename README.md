@@ -77,14 +77,16 @@ make reset
 
 ---
 
-## 🔐 Admin Credentials (default)
+## 🔐 Admin user
 
 ### Enlaight Application
 
-Upon initialization, the main application creates a default admin user. Additional accounts can be created from the UI. To change the defaults, edit `./backend/src/authentication/management/commands/set_admin.sql`.
-
-**Email:** `admin@localhost.ai`
-**Password:** `admin123`
+The application ships with no default password. Set `DJANGO_ADMIN_EMAIL` and
+`DJANGO_ADMIN_PASSWORD` in the environment before the first start;
+`manage.py seed_admin` then creates a single superuser with those credentials,
+only if no admin exists yet. It never overwrites, truncates or deletes existing
+data, and is a no-op when the variables are unset. Additional accounts can be
+created from the UI.
 
 ---
 

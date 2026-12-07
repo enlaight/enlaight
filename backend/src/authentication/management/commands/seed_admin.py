@@ -1,41 +1,59 @@
-from django.core.management.base import BaseCommand
-from django.db import connection, transaction
 import os
+
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
+from django.core.management.base import BaseCommand
+from django.db import transaction
 
 
 class Command(BaseCommand):
-	help = "Execute SQL seed file that creates admin user/group and other initial data."
+    help = (
+        "Create the initial admin user from environment variables, only if no "
+        "admin exists yet. Idempotent and non-destructive: it never deletes, "
+        "truncates or overwrites existing data."
+    )
 
-	def handle(self, *args, **options):
-		# Construct path relative to this script's directory
-		script_dir = os.path.dirname(os.path.abspath(__file__))
-		path = os.path.join(script_dir, 'set_admin.sql')
-		if not os.path.exists(path):
-			self.stdout.write(self.style.WARNING(f"Seed SQL not found at {path}, skipping."))
-			return
+    def handle(self, *args, **options):
+        User = get_user_model()
 
-		with open(path, "r") as f:
-			sql = f.read()
+        email = os.environ.get("DJANGO_ADMIN_EMAIL")
+        password = os.environ.get("DJANGO_ADMIN_PASSWORD")
 
-		# remove SQL comments lines that start with -- and blank lines
-		lines = []
-		for line in sql.splitlines():
-			stripped = line.strip()
-			if not stripped or stripped.startswith("--"):
-				continue
-			lines.append(line)
+        if not email or not password:
+            self.stdout.write(self.style.WARNING(
+                "DJANGO_ADMIN_EMAIL / DJANGO_ADMIN_PASSWORD not set; skipping admin seed."
+            ))
+            return
 
-		sql_clean = "\n".join(lines)
+        if User.objects.filter(is_superuser=True).exists():
+            self.stdout.write("A superuser already exists; leaving it untouched.")
+            return
 
-		# naive split by semicolon; execute statements sequentially
-		statements = [s.strip() for s in sql_clean.split(";") if s.strip()]
+        if User.objects.filter(email=email).exists():
+            self.stdout.write(f"User {email} already exists; leaving it untouched.")
+            return
 
-		with transaction.atomic():
-			with connection.cursor() as cursor:
-				for stmt in statements:
-					try:
-						cursor.execute(stmt)
-					except Exception as e:
-						self.stderr.write(f"Failed to execute statement (truncated): {stmt[:200]}...\nError: {e}")
+        username = os.environ.get("DJANGO_ADMIN_USERNAME", "admin")
+        first_name = os.environ.get("DJANGO_ADMIN_FIRST_NAME", "Admin")
+        last_name = os.environ.get("DJANGO_ADMIN_LAST_NAME", "Account")
 
-		self.stdout.write(self.style.SUCCESS("Seed SQL executed (if present)."))
+        with transaction.atomic():
+            user = User(
+                username=username,
+                email=email,
+                first_name=first_name,
+                last_name=last_name,
+                full_name=f"{first_name} {last_name}".strip(),
+                role="ADMINISTRATOR",
+                is_superuser=True,
+                is_staff=True,
+                is_active=True,
+                active=True,
+            )
+            user.set_password(password)
+            user.save()
+
+            group, _ = Group.objects.get_or_create(name="Admins")
+            user.groups.add(group)
+
+        self.stdout.write(self.style.SUCCESS(f"Created admin user {email}."))
