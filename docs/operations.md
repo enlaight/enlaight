@@ -307,31 +307,20 @@ bash create_defaults.sh
 docker compose exec backend python manage.py createsuperuser
 ```
 
-**Reset Admin Credentials (default):**
+**Initial admin user:**
 
-The default admin is seeded by the `seed_admin` management command, which
-runs the SQL at
-[`backend/src/authentication/management/commands/set_admin.sql`](../backend/src/authentication/management/commands/set_admin.sql).
-Edit that file before the first `make start` to change the shipped
-defaults:
+The `seed_admin` management command creates the initial admin from the
+environment, and only when no admin exists yet — it never truncates or
+overwrites data. Set the credentials before the first `make start`:
 
-```sql
--- Excerpt — see the full file for all required columns.
-INSERT INTO authentication_userprofile (
-    id, password, full_name, ..., email, role, ...
-) VALUES (
-    'a3c2f5d8-1e6a-4b3f-9a8c-2d5b6f7c8e9f'::uuid,
-    'pbkdf2_sha256$1000000$...',          -- pre-hashed (use Django's make_password)
-    'Admin Account',
-    ...
-    'admin@localhost.ai',
-    'ADMINISTRATOR',
-    ...
-)
-ON CONFLICT DO NOTHING;
+```bash
+DJANGO_ADMIN_EMAIL=admin@example.com
+DJANGO_ADMIN_PASSWORD=<a-strong-password>
 ```
 
-The role value is `ADMINISTRATOR` (the only admin tier in
+Leaving them unset skips seeding; you can always create an admin later with
+`docker compose exec backend python manage.py createsuperuser`. The seeded
+user is given the `ADMINISTRATOR` role (the only admin tier in
 [`roles.py`](../backend/src/authentication/models/roles.py); `ADMIN` is also
 accepted by `is_admin_by_role()` for backward compatibility).
 
