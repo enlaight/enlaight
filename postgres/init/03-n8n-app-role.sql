@@ -34,12 +34,16 @@ $$;
 GRANT CONNECT ON DATABASE enlaight_database TO n8n_app;
 GRANT USAGE, CREATE ON SCHEMA public TO n8n_app;
 
--- DML on the knowledge-base table only (owned by the init superuser). Guarded
--- so applying this before 02 does not abort database initialization.
+-- DML on the knowledge-base table only (owned by the init superuser), plus
+-- USAGE on its SERIAL sequence: create-kb.json inserts name/description/hash_id
+-- and lets `id` default to nextval(), which fails with "permission denied for
+-- sequence" without this grant. Guarded so applying this before 02 does not
+-- abort database initialization.
 DO $$
 BEGIN
    IF to_regclass('public.enlaight_knowledge_bases') IS NOT NULL THEN
       GRANT SELECT, INSERT, UPDATE, DELETE ON public.enlaight_knowledge_bases TO n8n_app;
+      GRANT USAGE ON SEQUENCE public.enlaight_knowledge_bases_id_seq TO n8n_app;
    END IF;
 END
 $$;
